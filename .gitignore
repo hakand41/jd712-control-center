@@ -1,0 +1,28 @@
+# Build outputs & published binaries
+bin/
+obj/
+dist/
+publish/
+out/
+
+# Local third-party installers (never commit third-party binaries)
+setup/
+*.exe
+*.dll
+*.pdb
+*.msi
+*.msix
+
+# Generated audio / IR scratch files
+*.wav
+ir/
+
+# IDE & OS artifacts
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.log
+Thumbs.db
+Desktop.ini

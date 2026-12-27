@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JD 712 Control Center</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Custom Frameless Titlebar -->
+    <header class="titlebar" id="titlebar">
+      <div class="titlebar-brand" id="dragZone">
+        <div class="brand-badge">712</div>
+        <div class="brand-text">
+          <span class="brand-title">JD 712 CONTROL CENTER</span>
+          <span class="brand-sub" data-i18n="brandSub">UNOFFICIAL AUDIO SUITE · MIT</span>
+        </div>
+      </div>
+
+      <div class="titlebar-pills">
+        <button class="status-pill" id="pillHw" data-i18n-title="tipRefreshHw" title="Donanımı yenile">
+          <span class="dot" id="dotHw"></span>
+          <span id="labelHw">Aranıyor...</span>
+        </button>
+        <button class="status-pill" id="pillApo" data-i18n-title="tipApoStatus" title="Equalizer APO motor durumunu görüntüle">
+          <span class="dot" id="dotApo"></span>
+          <span id="labelApo">APO</span>
+        </button>
+      </div>
+
+      <div class="titlebar-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="tr">TR</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+
+        <label class="master-switch" data-i18n-title="tipMasterDsp" title="Sistem geneli DSP ses işlemeyi aç / kapat">
+          <input type="checkbox" id="chkMasterDsp" checked />
+          <span class="switch-track"></span>
+          <span class="switch-label" id="lblMasterDsp">DSP AÇIK</span>
+        </label>
+
+        <div class="win-controls">
+          <button class="win-btn" id="btnWinMin" data-i18n-title="winMin" title="Küçült">&#8211;</button>
+          <button class="win-btn" id="btnWinMax" data-i18n-title="winMax" title="Büyüt / Geri Yükle">&#9723;</button>
+          <button class="win-btn close" id="btnWinClose" data-i18n-title="winClose" title="Kapat / Tepsiye Küçült">&#10005;</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Body -->
+    <div class="app-body">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <nav class="nav-list">
+          <button class="nav-item active" data-tab="eq">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6" /></svg>
+            </span>
+            <span class="nav-label" data-i18n="navEq">Ekolayzer &amp; Ses</span>
+          </button>
+          <button class="nav-item" data-tab="surround">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="navSurround">Sanal 7.1 Surround</span>
+            <span class="nav-badge" id="badgeSurround">KAPALI</span>
+          </button>
+          <button class="nav-item" data-tab="mic">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="navMic">Mikrofon &amp; Sidetone</span>
+          </button>
+          <button class="nav-item" data-tab="env">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><path d="M3 12h2l3-8 4 16 3-8h6"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="navEnv">Ortam Efektleri</span>
+          </button>
+          <button class="nav-item" data-tab="system">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </span>
+            <span class="nav-label" data-i18n="navSystem">Sistem &amp; APO Kurulum</span>
+          </button>
+        </nav>
+
+        <!-- Sidebar Hardware Quick Deck -->
+        <div class="sidebar-quick">
+          <div class="quick-header">
+            <span data-i18n="quickControl">HIZLI KONTROL</span>
+            <span class="mono" id="lblQuickVol">100%</span>
+          </div>
+
+          <div class="quick-row">
+            <button class="icon-toggle" id="btnQuickSpkMute" data-i18n-title="tipSpkMute" title="Hoparlör Sessiz">
+              <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </button>
+            <input type="range" id="rngSpeakerVol" min="0" max="100" value="100" class="slider gold" />
+          </div>
+
+          <div class="quick-meters">
+            <div class="meter-row">
+              <span>L</span>
+              <div class="meter-track"><div class="meter-fill" id="meterLeft"></div></div>
+            </div>
+            <div class="meter-row">
+              <span>R</span>
+              <div class="meter-track"><div class="meter-fill" id="meterRight"></div></div>
+            </div>
+          </div>
+
+          <div class="quick-toggles">
+            <button class="chip-btn" id="btnQuickMicMute">Mikrofon: Açık</button>
+            <button class="chip-btn" id="btnQuickSidetone">Sidetone: Kapalı</button>
+          </div>
+
+          <div class="remote-toast" id="remoteToast" data-i18n="remoteIdle">Kablo kumandası izleniyor</div>
+        </div>
+      </aside>
+
+      <!-- Main Content View -->
+      <main class="content">
+        <!-- APO Notice Banner -->
+        <div class="apo-banner hidden" id="apoBanner">
+          <div class="apo-banner-text">
+            <strong id="apoBannerTitle"></strong>
+            <p id="apoBannerDesc"></p>
+          </div>
+          <div class="apo-banner-actions">
+            <button class="btn primary" id="btnBannerSetup" data-i18n="btnGoSetup">Kurulum Rehberine Git</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: EQUALIZER & AUDIO -->
+        <section class="tab-panel active" id="tab-eq">
+          <div class="grid-top-eq">
+            <!-- Spectrum & Hardware Balance Card -->
+            <div class="card spectrum-card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="spectrumTitle">Canlı Ses Spektrumu</h2>
+                  <span class="sub" id="lblRenderFormat">-</span>
+                </div>
+                <div class="inline-actions">
+                  <button class="btn ghost sm" id="btnQuickTestSweep" data-i18n="btnSoundTest">Ses Testi</button>
+                </div>
+              </div>
+              <canvas id="spectrumCanvas" height="110"></canvas>
+              <div class="balance-bar">
+                <span class="bal-label" data-i18n="balanceLabel">Sol / Sağ Denge</span>
+                <span class="mono muted" id="lblBalance">Merkez (0)</span>
+                <input type="range" id="rngBalance" min="-100" max="100" value="0" class="slider cyan" />
+                <button class="btn ghost xs" id="btnBalanceReset" data-i18n="btnReset">Sıfırla</button>
+              </div>
+            </div>
+
+            <!-- Tone Enhancers Card -->
+            <div class="card tone-card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="toneTitle">Ses Güçlendiriciler</h2>
+                  <span class="sub" data-i18n="toneSub">Anlık DSP tonlama &amp; kırpma koruması</span>
+                </div>
+                <label class="mini-check" data-i18n-title="tipAutoPreamp" title="Yüksek EQ değerlerinde dijital cızırtıyı önler">
+                  <input type="checkbox" id="chkAutoPreamp" checked />
+                  <span data-i18n="autoPreamp">Oto-Preamp</span>
+                </label>
+              </div>
+
+              <div class="control-stack">
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span data-i18n="bassBoostLabel">Bass Boost (80 Hz Alt-Bas)</span>
+                    <strong class="mono gold-text" id="lblBassBoost">+0.0 dB</strong>
+                  </div>
+                  <input type="range" id="rngBassBoost" min="0" max="12" step="0.5" value="0" class="slider gold" />
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span data-i18n="clarityLabel">Ayak Sesi &amp; Netlik (2.8 kHz)</span>
+                    <strong class="mono cyan-text" id="lblClarity">+0.0 dB</strong>
+                  </div>
+                  <input type="range" id="rngClarity" min="0" max="10" step="0.5" value="0" class="slider cyan" />
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span data-i18n="stereoWidthLabel">Stereo Sahne Genişliği</span>
+                    <strong class="mono" id="lblStereoWidth">100%</strong>
+                  </div>
+                  <input type="range" id="rngStereoWidth" min="50" max="150" step="5" value="100" class="slider" />
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span data-i18n="preampLabel">Manuel Preamp Kazancı</span>
+                    <strong class="mono" id="lblPreamp">0.0 dB</strong>
+                  </div>
+                  <input type="range" id="rngPreamp" min="-12" max="12" step="0.5" value="0" class="slider" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Presets Strip -->
+          <div class="card presets-card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="presetsTitle">Hazır &amp; Özel Profiller</h2>
+                <span class="sub" data-i18n="presetsSub">Tek tıkla oyun, müzik veya sinema moduna geçin</span>
+              </div>
+              <div class="save-preset-box">
+                <input type="text" id="txtNewPreset" data-i18n-placeholder="presetPlaceholder" placeholder="Yeni profil adı..." maxlength="28" />
+                <button class="btn primary sm" id="btnSavePreset" data-i18n="btnSave">Kaydet</button>
+              </div>
+            </div>
+            <div class="preset-grid" id="presetGrid"></div>
+          </div>
+
+          <!-- 10-Band Interactive Equalizer -->
+          <div class="card eq-card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="eqTitle">10-Bant Parametrik Ekolayzer</h2>
+                <span class="sub" data-i18n="eqSub">31 Hz – 16 kHz · ±12 dB ince frekans ayarı</span>
+              </div>
+              <div class="inline-actions">
+                <label class="toggle-pill">
+                  <input type="checkbox" id="chkEqEnabled" checked />
+                  <span data-i18n="eqActive">EQ Aktif</span>
+                </label>
+                <button class="btn ghost sm" id="btnEqReset" data-i18n="btnFlatten">Düzleştir (Flat)</button>
+              </div>
+            </div>
+
+            <div class="eq-curve-wrap">
+              <canvas id="eqCurveCanvas" height="120"></canvas>
+            </div>
+
+            <div class="eq-sliders" id="eqSliders"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: VIRTUAL 7.1 SURROUND & SPEAKER SHIFTER -->
+        <section class="tab-panel" id="tab-surround">
+          <div class="surround-layout">
+            <div class="card radar-card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="radarTitle">360° Sanal 7.1 Hoparlör Konumlandırma</h2>
+                  <span class="sub" data-i18n="radarSub">Hoparlör simgelerini sürükleyin veya tıklayarak yön testi yapın</span>
+                </div>
+                <div class="inline-actions">
+                  <label class="toggle-pill cyan">
+                    <input type="checkbox" id="chkSurroundEnabled" />
+                    <span id="lblSurroundToggle">7.1 Kapalı</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="radar-stage">
+                <canvas id="radarCanvas" width="430" height="430"></canvas>
+              </div>
+
+              <div class="radar-footer">
+                <button class="btn primary" id="btnTest360" data-i18n="btnTest360">&#9654; 360° Tur Testi Çal</button>
+                <button class="btn ghost" id="btnStopTest" data-i18n="btnStop">&#9632; Durdur</button>
+                <button class="btn ghost" id="btnResetSpeakers" data-i18n="btnResetPos">Konumları Sıfırla</button>
+              </div>
+            </div>
+
+            <div class="surround-side">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 data-i18n="surroundEngineTitle">Binaural 7.1 Motor Ayarları</h2>
+                    <span class="sub" data-i18n="surroundEngineSub">ITD / ILD kafa modeli + gerçek zamanlı HRIR konvolüsyon</span>
+                  </div>
+                </div>
+
+                <div class="control-stack">
+                  <div class="slider-row">
+                    <div class="slider-head">
+                      <span data-i18n="surroundIntensityLabel">7.1 Çevresel Etki Yoğunluğu</span>
+                      <strong class="mono cyan-text" id="lblSurroundIntensity">72%</strong>
+                    </div>
+                    <input type="range" id="rngSurroundIntensity" min="0" max="100" step="2" value="72" class="slider cyan" />
+                  </div>
+
+                  <div class="slider-row">
+                    <div class="slider-head">
+                      <span data-i18n="surroundRotLabel">Sahne Döndürme Açısı (Speaker Shifter)</span>
+                      <strong class="mono gold-text" id="lblSurroundRot">0°</strong>
+                    </div>
+                    <input type="range" id="rngSurroundRot" min="-180" max="180" step="5" value="0" class="slider gold" />
+                    <div class="rot-buttons">
+                      <button class="btn ghost xs" id="btnRotLeft" data-i18n="btnRotLeft">&#8634; -15° Sola Çevir</button>
+                      <button class="btn ghost xs" id="btnRotZero" data-i18n="btnRotZero">0° Merkez</button>
+                      <button class="btn ghost xs" id="btnRotRight" data-i18n="btnRotRight">&#8635; +15° Sağa Çevir</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 data-i18n="channelTestTitle">Kanal Bazlı Ses Testi</h2>
+                    <span class="sub" data-i18n="channelTestSub">Her kanalı ayrı ayrı dinleyerek konum farkını doğrulayın</span>
+                  </div>
+                </div>
+                <div class="speaker-test-grid" id="speakerTestGrid"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: MICROPHONE & HARDWARE SIDETONE -->
+        <section class="tab-panel" id="tab-mic">
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="micHwTitle">Donanımsal Mikrofon Kontrolü</h2>
+                  <span class="sub" data-i18n="micHwSub">Doğrudan 712 USB ses çipi üzerinden kontrol</span>
+                </div>
+                <span class="tag-hw" data-i18n="tagHardware">DONANIM</span>
+              </div>
+
+              <div class="mic-meter-box">
+                <div class="slider-head">
+                  <span data-i18n="micMeterLabel">Canlı Mikrofon Giriş Seviyesi</span>
+                  <button class="btn danger sm" id="btnMicMuteMain">Mikrofonu Kapat</button>
+                </div>
+                <div class="meter-track tall">
+                  <div class="meter-fill cyan" id="meterMic"></div>
+                </div>
+              </div>
+
+              <div class="control-stack">
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span data-i18n="micWinVolLabel">Windows Mikrofon Düzeyi</span>
+                    <strong class="mono" id="lblMicVol">100%</strong>
+                  </div>
+                  <input type="range" id="rngMicVol" min="0" max="100" value="100" class="slider" />
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span data-i18n="micGainLabel">USB Çip Donanım Kazancı (Mic Boost)</span>
+                    <strong class="mono gold-text" id="lblMicGain">+31.0 dB</strong>
+                  </div>
+                  <input type="range" id="rngMicGain" min="0" max="31" step="0.5" value="31" class="slider gold" />
+                  <span class="hint" data-i18n="micGainHint">Dip gürültü (tıslama) duyuyorsanız donanım kazancını +18 ile +24 dB arasına çekmeniz önerilir.</span>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="sidetone-box">
+                <div class="card-head compact">
+                  <div>
+                    <h3 data-i18n="sidetoneTitle">Sıfır Gecikmeli Sidetone (Mikrofonu Dinle)</h3>
+                    <span class="sub" data-i18n="sidetoneSub">Kendi sesinizi gecikmesiz doğrudan kulaklıktan duyun</span>
+                  </div>
+                  <label class="toggle-pill gold">
+                    <input type="checkbox" id="chkSidetone" />
+                    <span id="lblSidetoneState">Kapalı</span>
+                  </label>
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span data-i18n="sidetoneGainLabel">Sidetone Duyma Seviyesi</span>
+                    <strong class="mono gold-text" id="lblSidetoneGain">+0.5 dB</strong>
+                  </div>
+                  <input type="range" id="rngSidetoneGain" min="0" max="31" step="0.5" value="0.5" class="slider gold" />
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="micDspTitle">Mikrofon Ses İşleme (APO DSP)</h2>
+                  <span class="sub" data-i18n="micDspSub">Discord, oyun içi sohbet ve yayınlar için net ses filtresi</span>
+                </div>
+                <label class="toggle-pill cyan">
+                  <input type="checkbox" id="chkMicDsp" checked />
+                  <span data-i18n="lblActive">Aktif</span>
+                </label>
+              </div>
+
+              <div class="control-stack">
+                <div class="switch-card">
+                  <div>
+                    <strong data-i18n="micHpTitle">Dip Gürültü &amp; Fan Kesici (High-Pass Filtre)</strong>
+                    <p data-i18n="micHpDesc">Bilgisayar fanı, masa titreşimi ve uğultu frekanslarını otomatik süzer.</p>
+                  </div>
+                  <label class="toggle-pill">
+                    <input type="checkbox" id="chkMicHp" checked />
+                    <span data-i18n="lblOn">Açık</span>
+                  </label>
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span data-i18n="micHpHzLabel">Kesim Frekansı (High-Pass)</span>
+                    <strong class="mono cyan-text" id="lblMicHpHz">90 Hz</strong>
+                  </div>
+                  <input type="range" id="rngMicHpHz" min="50" max="180" step="5" value="90" class="slider cyan" />
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head">
+                    <span data-i18n="micSwBoostLabel">Yazılımsal Mikrofon Preamp</span>
+                    <strong class="mono" id="lblMicSwBoost">0.0 dB</strong>
+                  </div>
+                  <input type="range" id="rngMicSwBoost" min="-12" max="18" step="0.5" value="0" class="slider" />
+                </div>
+
+                <div class="voice-preset-section">
+                  <span class="field-title" data-i18n="voicePresetTitle">Ses Tonu Profili</span>
+                  <div class="voice-preset-grid" id="voicePresetGrid">
+                    <button class="voice-card" data-voice="natural">
+                      <strong data-i18n="voiceNaturalTitle">Doğal</strong>
+                      <span data-i18n="voiceNaturalDesc">Müdahalesiz ham mikrofon tonu</span>
+                    </button>
+                    <button class="voice-card active" data-voice="discord">
+                      <strong data-i18n="voiceDiscordTitle">Discord / Oyun Netliği</strong>
+                      <span data-i18n="voiceDiscordDesc">Boğukluğu azaltır, konuşmayı belirginleştirir</span>
+                    </button>
+                    <button class="voice-card" data-voice="broadcast">
+                      <strong data-i18n="voiceBroadcastTitle">Yayın / Radyo</strong>
+                      <span data-i18n="voiceBroadcastDesc">Tok göğüs tonu + keskin yayıncı parlaklığı</span>
+                    </button>
+                    <button class="voice-card" data-voice="warm">
+                      <strong data-i18n="voiceWarmTitle">Sıcak / Yumuşak</strong>
+                      <span data-i18n="voiceWarmDesc">Sert "S" seslerini yumuşatır</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: ENVIRONMENT EFFECTS -->
+        <section class="tab-panel" id="tab-env">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="envTitle">Akustik Ortam Simülasyonu (Reverb FX)</h2>
+                <span class="sub" data-i18n="envSub">Gerçek zamanlı stereo konvolüsyon yankı motoru ile mekân hissi</span>
+              </div>
+              <button class="btn ghost sm" id="btnEnvTest" data-i18n="btnEnvTest">&#9654; Ortam Etkisini Test Et</button>
+            </div>
+
+            <div class="env-grid" id="envGrid">
+              <button class="env-card active" data-env="none">
+                <div class="env-icon">&#9711;</div>
+                <strong data-i18n="envNoneTitle">Kapalı (Kuru)</strong>
+                <span data-i18n="envNoneDesc">Saf ve yankısız doğrudan ses</span>
+              </button>
+              <button class="env-card" data-env="room">
+                <div class="env-icon">&#9635;</div>
+                <strong data-i18n="envRoomTitle">Akustik Oda</strong>
+                <span data-i18n="envRoomDesc">Doğal küçük oda yansımaları (0.34s)</span>
+              </button>
+              <button class="env-card" data-env="studio">
+                <div class="env-icon">&#9835;</div>
+                <strong data-i18n="envStudioTitle">Kayıt Stüdyosu</strong>
+                <span data-i18n="envStudioDesc">Sıkı, temiz ve kontrollü erken yansıma (0.22s)</span>
+              </button>
+              <button class="env-card" data-env="cinema">
+                <div class="env-icon">&#9654;</div>
+                <strong data-i18n="envCinemaTitle">Sinema Salonu</strong>
+                <span data-i18n="envCinemaDesc">Geniş, sıcak film atmosferi (0.58s)</span>
+              </button>
+              <button class="env-card" data-env="concert">
+                <div class="env-icon">&#9733;</div>
+                <strong data-i18n="envConcertTitle">Konser Salonu</strong>
+                <span data-i18n="envConcertDesc">Zengin ve derin canlı sahne akustiği (1.05s)</span>
+              </button>
+              <button class="env-card" data-env="arena">
+                <div class="env-icon">&#9670;</div>
+                <strong data-i18n="envArenaTitle">Büyük Arena</strong>
+                <span data-i18n="envArenaDesc">Devasa stadyum ve salon genişliği (1.45s)</span>
+              </button>
+            </div>
+
+            <div class="slider-row env-mix-row">
+              <div class="slider-head">
+                <span data-i18n="envMixLabel">Ortam Efekti Yoğunluğu (Wet / Dry Karışım)</span>
+                <strong class="mono gold-text" id="lblEnvMix">35%</strong>
+              </div>
+              <input type="range" id="rngEnvMix" min="5" max="85" step="5" value="35" class="slider gold" />
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: SYSTEM & EQUALIZER APO WIZARD -->
+        <section class="tab-panel" id="tab-system">
+          <div class="two-col">
+            <!-- Equalizer APO Status & Setup Wizard -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="apoStatusTitle">Equalizer APO Motor Durumu</h2>
+                  <span class="sub" data-i18n="apoStatusSub">Tüm Windows seslerine ~0 ms gecikmeyle EQ, 7.1 ve Ortam uygular</span>
+                </div>
+                <button class="btn ghost sm" id="btnRefreshApo" data-i18n="btnRefresh">Durumu Yenile</button>
+              </div>
+
+              <div class="diag-list">
+                <div class="diag-row">
+                  <span data-i18n="diagApoInstallLabel">Equalizer APO Kurulumu</span>
+                  <strong id="diagApoInstalled" class="badge">-</strong>
+                </div>
+                <div class="diag-row">
+                  <span data-i18n="diagApoRenderLabel">Hoparlör (712) Bağlantısı</span>
+                  <strong id="diagApoRender" class="badge">-</strong>
+                </div>
+                <div class="diag-row">
+                  <span data-i18n="diagApoCaptureLabel">Mikrofon (712) Bağlantısı</span>
+                  <strong id="diagApoCapture" class="badge">-</strong>
+                </div>
+                <div class="diag-row">
+                  <span data-i18n="diagApoWriteLabel">Yapılandırma Yazma İzni</span>
+                  <strong id="diagApoWritable" class="badge">-</strong>
+                </div>
+              </div>
+
+              <div class="apo-error hidden" id="apoErrorBox"></div>
+
+              <div class="wizard-steps">
+                <h3 data-i18n="wizardHeading">3 Adımda Etkinleştirme</h3>
+                <ol>
+                  <li data-i18n="wizardStep1">Equalizer APO İndir ve Kur: Ücretsiz açık kaynak ses motorunu kurun.</li>
+                  <li data-i18n="wizardStep2">712 Aygıtlarını İşaretle: Device Selector / Configurator penceresinde Playback → 712 Hoparlör ve Capture → 712 Mikrofon kutucuklarını işaretleyip yeniden başlatın.</li>
+                  <li data-i18n="wizardStep3">Hazır: Bu uygulama tüm EQ, 7.1 ve Mikrofon ayarlarını otomatik yönetir — Equalizer APO arayüzünü bir daha açmanıza gerek kalmaz!</li>
+                </ol>
+              </div>
+
+              <div class="wizard-actions">
+                <button class="btn primary" id="btnDownloadApo" data-i18n="btnDownloadApo">Equalizer APO İndir (Resmi Site)</button>
+                <button class="btn secondary" id="btnLaunchConfigurator" data-i18n="btnOpenSelector">Cihaz Seçiciyi Aç</button>
+              </div>
+            </div>
+
+            <!-- Hardware Diagnostics & App Preferences -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 data-i18n="hwDiagTitle">Donanım Tanılama &amp; Uygulama Ayarları</h2>
+                  <span class="sub" data-i18n="hwDiagSub">Algılanan USB ses kartı bilgileri</span>
+                </div>
+                <button class="btn ghost sm" id="btnRefreshHw" data-i18n="btnScanDevices">Aygıtları Tara</button>
+              </div>
+
+              <div class="diag-list">
+                <div class="diag-row">
+                  <span data-i18n="diagModelLabel">Kulaklık Modeli</span>
+                  <strong class="mono" id="diagModel">-</strong>
+                </div>
+                <div class="diag-row">
+                  <span data-i18n="diagUsbLabel">USB Donanım Kimliği</span>
+                  <strong class="mono" id="diagUsbId">VID_0600 &amp; PID_2216</strong>
+                </div>
+                <div class="diag-row">
+                  <span data-i18n="diagRenderLabel">Hoparlör Uç Noktası</span>
+                  <strong class="mono small" id="diagRender">-</strong>
+                </div>
+                <div class="diag-row">
+                  <span data-i18n="diagCaptureLabel">Mikrofon Uç Noktası</span>
+                  <strong class="mono small" id="diagCapture">-</strong>
+                </div>
+                <div class="diag-row">
+                  <span data-i18n="diagSidetoneLabel">Donanımsal Sidetone</span>
+                  <strong id="diagSidetone">-</strong>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="control-stack">
+                <div class="switch-card">
+                  <div>
+                    <strong data-i18n="prefLangTitle">Uygulama Dili / Language</strong>
+                    <p data-i18n="prefLangDesc">Arayüz ve sistem tepsisi menü dilini değiştirin.</p>
+                  </div>
+                  <div class="lang-switch">
+                    <button class="lang-btn active" data-lang="tr">Türkçe</button>
+                    <button class="lang-btn" data-lang="en">English</button>
+                  </div>
+                </div>
+
+                <div class="switch-card">
+                  <div>
+                    <strong data-i18n="prefTrayTitle">Kapatınca Sistem Tepsisine Küçült</strong>
+                    <p data-i18n="prefTrayDesc">Pencere kapatıldığında uygulama arka planda sağ altta çalışmaya devam eder.</p>
+                  </div>
+                  <label class="toggle-pill">
+                    <input type="checkbox" id="chkMinToTray" checked />
+                    <span id="lblMinToTray">Açık</span>
+                  </label>
+                </div>
+
+                <div class="switch-card">
+                  <div>
+                    <strong data-i18n="prefStartTitle">Windows ile Otomatik Başlat</strong>
+                    <p data-i18n="prefStartDesc">Bilgisayar açıldığında tepsiye küçültülmüş olarak otomatik başlar.</p>
+                  </div>
+                  <label class="toggle-pill">
+                    <input type="checkbox" id="chkStartWithWin" />
+                    <span id="lblStartWithWin">Kapalı</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="wizard-actions">
+                <button class="btn ghost" id="btnWinSound" data-i18n="btnWinSound">Windows Ses Ayarları</button>
+                <button class="btn ghost" id="btnClassicSound" data-i18n="btnClassicSound">Klasik Ses Paneli (mmsys.cpl)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Legal Disclaimer Card -->
+          <div class="card legal-card">
+            <h3 data-i18n="legalTitle">Yasal Uyarı &amp; Sorumluluk Reddi (MIT Lisansı)</h3>
+            <p data-i18n="legalBody">Bu yazılım bağımsız, resmi olmayan ve açık kaynaklı bir topluluk projesidir; James Donkey veya ilgili marka sahipleriyle herhangi bir resmi bağlantısı, ortaklığı ya da onayı yoktur. Yazılım "OLDUĞU GİBİ" (AS IS) ve hiçbir garanti verilmeksizin sunulmaktadır. Ses düzeyleri, işitme güvenliği, sistem yapılandırması ve isteğe bağlı üçüncü taraf Equalizer APO kurulumundan doğabilecek tüm sorumluluk kullanıcıya aittir.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom Status Strip -->
+    <footer class="statusbar">
+      <span id="statusSummary">Hazır</span>
+      <span class="mono muted">JD 712 Control Center v1.1 · MIT License (Unofficial)</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
